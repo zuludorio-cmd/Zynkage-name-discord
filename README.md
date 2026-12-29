@@ -1,2 +1,1 @@
-# Zynkage-name-discord
-Cria nick para seu discord 
+so teste man
