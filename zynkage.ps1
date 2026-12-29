@@ -76,6 +76,9 @@ function NomeAleatorio($tam, $estilo) {
 }
 
 # $true = livre, $false = em uso ou recusado, $null = não deu para checar
+# "bloqueado" = $true quando o Discord pediu uma espera longa (é hora de parar, não de travar o programa)
+$script:BLOQUEADO = $false
+
 function Disponivel($nome) {
     $json = @{ username = $nome } | ConvertTo-Json
     for ($t = 1; $t -le 3; $t++) {
@@ -90,6 +93,12 @@ function Disponivel($nome) {
             if ($status -eq 429) {
                 $espera = 30
                 try { $espera = [Math]::Ceiling(([double](($_.ErrorDetails.Message | ConvertFrom-Json).retry_after))) } catch {}
+                if ($espera -gt 20) {
+                    Cor "`nO Discord bloqueou consultas por um tempo (pediu $([int]($espera/60)) min de espera)." $CLARO
+                    Cor "Isso acontece quando se testa muitos nomes seguidos. Espere um pouco e tente de novo mais tarde." $CLARO
+                    $script:BLOQUEADO = $true
+                    return $null
+                }
                 Cor "Discord pediu para esperar ${espera}s..." $CLARO
                 Start-Sleep -Seconds ($espera + 1)
                 continue
@@ -141,6 +150,7 @@ function EscolherLivre($livres) {
 
 function GerarInfinito($tam) {
     Cabecalho
+    $script:BLOQUEADO = $false
     $estilos = @('pt', 'en')
     $i = 0
     $livres = New-Object System.Collections.Generic.List[string]
@@ -152,6 +162,7 @@ function GerarInfinito($tam) {
         $estilo = $estilos[$i % 2]; $i++
         $nome = NomeAleatorio $tam $estilo
         $res = Disponivel $nome
+        if ($script:BLOQUEADO) { break }
         if (MostrarResultado $nome $res) { $livres.Add($nome) }
         Start-Sleep -Milliseconds $PAUSA_MS
     }
@@ -169,9 +180,11 @@ function LerLista {
     $nomes = Get-Content -LiteralPath $arq -Encoding UTF8 |
         ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ } | Select-Object -First 30
     Cabecalho
+    $script:BLOQUEADO = $false
     $livres = New-Object System.Collections.Generic.List[string]
     foreach ($nome in $nomes) {
         $res = Disponivel $nome
+        if ($script:BLOQUEADO) { break }
         if (MostrarResultado $nome $res) { $livres.Add($nome) }
         Start-Sleep -Milliseconds $PAUSA_MS
     }
