@@ -24,7 +24,7 @@ $ROSA = "$e[38;2;255;105;180m"; $FORTE = "$e[38;2;255;20;147m"
 $CLARO = "$e[38;2;255;182;213m"; $ESCURO = "$e[38;2;150;60;105m"
 
 $CONVITE = 'https://discord.gg/yhMYKcDbm5'
-$GITHUB = ''   # opcional: coloque o link do seu GitHub aqui
+$GITHUB = 'https://github.com/zuludorio-cmd'
 $URL = 'https://discord.com/api/v9/unique-username/username-attempt-unauthed'
 $LIMITE = 30
 
